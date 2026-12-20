@@ -11,7 +11,16 @@ export type Gender = 'M' | 'F' | null;
  * ignore it.
  */
 export type KinshipSide = 'maternal' | 'paternal';
-/** A consanguineal (blood) relationship, the core that an in-law wraps. */
+/** The status of a union. */
+export type UnionStatus = 'married' | 'partner' | 'engaged' | 'former';
+/** A sibling's birth, relative to the other person's. */
+export type BirthOrder = 'twin' | 'older' | 'younger';
+/**
+ * A consanguineal (blood) relationship, the core that an in-law wraps.
+ * `adoptive` is true when every path of the relationship needs an adoption;
+ * `foster` marks fostering (a foster parent, child or sibling), which is no
+ * filiation and names the direct link only.
+ */
 export type ConsanguinealDescriptor = {
     kind: 'self';
 } | {
@@ -19,31 +28,41 @@ export type ConsanguinealDescriptor = {
     generations: number;
     gender: Gender;
     side?: KinshipSide;
+    adoptive?: true;
+    foster?: true;
 } | {
     kind: 'descendant';
     generations: number;
     gender: Gender;
+    adoptive?: true;
+    foster?: true;
 } | {
     kind: 'sibling';
     gender: Gender;
     half: boolean;
+    birth_order?: BirthOrder;
+    adoptive?: true;
+    foster?: true;
 } | {
     kind: 'pibling';
     distance: number;
     gender: Gender;
     side?: KinshipSide;
+    adoptive?: true;
 } | {
     kind: 'nibling';
     distance: number;
     gender: Gender;
+    adoptive?: true;
 } | {
     kind: 'cousin';
     degree: number;
     removal: number;
     gender: Gender;
     side?: KinshipSide;
+    adoptive?: true;
 };
-/** The line of descent a step relation runs along. */
+/** The line a step relation runs along. */
 export type StepCore = {
     kind: 'ancestor';
     generations: number;
@@ -52,14 +71,19 @@ export type StepCore = {
     kind: 'descendant';
     generations: number;
     gender: Gender;
+} | {
+    kind: 'sibling';
+    gender: Gender;
 };
 /**
- * Either a consanguineal relationship or a single affinal step from one: a
- * step relation through a line of descent (the spouse of an ancestor, a
- * descendant of the spouse), an in-law otherwise.
+ * A direct union, a consanguineal relationship, or a single affinal step from
+ * one: a step relation through a line of descent (the spouse of an ancestor, a
+ * descendant of the spouse) or between the children of two spouses, an in-law
+ * otherwise.
  */
 export type KinshipDescriptor = ConsanguinealDescriptor | {
     kind: 'spouse';
+    status: UnionStatus;
     gender: Gender;
 } | {
     kind: 'in_law';

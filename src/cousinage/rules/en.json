@@ -3,9 +3,23 @@
   "self": "self",
   "neutral_separator": "/",
   "spouse": {
-    "M": "husband",
-    "F": "wife",
-    "N": "spouse"
+    "married": {
+      "M": "husband",
+      "F": "wife",
+      "N": "spouse"
+    },
+    "partner": {
+      "N": "partner"
+    },
+    "engaged": {
+      "M": "fiancé",
+      "F": "fiancée"
+    },
+    "former": {
+      "M": "ex-husband",
+      "F": "ex-wife",
+      "N": "ex-spouse"
+    }
   },
   "sibling": {
     "M": "brother",
@@ -16,6 +30,11 @@
     "M": "half-brother",
     "F": "half-sister",
     "N": "half-sibling"
+  },
+  "twin": {
+    "M": "twin brother",
+    "F": "twin sister",
+    "N": "twin"
   },
   "ancestor": {
     "terms": {
@@ -103,6 +122,31 @@
   "in_law": {
     "pattern": "{term}-in-law"
   },
+  "adoptive": {
+    "pattern": {
+      "N": "adoptive {term}"
+    },
+    "descendant": {
+      "N": "adopted {term}"
+    }
+  },
+  "foster": {
+    "ancestor": {
+      "M": "foster father",
+      "F": "foster mother",
+      "N": "foster parent"
+    },
+    "descendant": {
+      "M": "foster son",
+      "F": "foster daughter",
+      "N": "foster child"
+    },
+    "sibling": {
+      "M": "foster brother",
+      "F": "foster sister",
+      "N": "foster sibling"
+    }
+  },
   "summary": "{{subject}} is the {{term}} of {{other}}.",
   "step": {
     "ancestor": {
@@ -118,6 +162,11 @@
         "F": "stepdaughter",
         "N": "stepchild"
       }
+    },
+    "sibling": {
+      "M": "stepbrother",
+      "F": "stepsister",
+      "N": "stepsibling"
     },
     "pattern": "step-{term}"
   }

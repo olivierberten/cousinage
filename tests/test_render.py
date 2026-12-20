@@ -20,9 +20,8 @@ _spec.loader.exec_module(golden_script)
 
 def test_every_golden_case_renders_to_its_term():
     golden = json.loads((ROOT / "contract" / "golden.json").read_text(encoding="utf-8"))
-    cases = golden_script.expected()
-    assert sorted(cases) == sorted(golden)
-    assert [k for k in golden if cases[k] != golden[k]] == []
+    assert [c for c in golden if render(c["descriptor"], c["locale"]) != c["term"]] == []
+    assert golden == golden_script.expected()
 
 
 @pytest.mark.parametrize("locale", LOCALES)
@@ -36,6 +35,7 @@ def test_validate_names_what_is_missing():
     del broken["cousin"]
     assert validate(broken) == [
         "step.pattern must contain '{term}'",
+        "step.sibling must have at least one of M/F/N",
         "cousin.style must be one of ['ordinal', 'romance'], got None",
     ]
 

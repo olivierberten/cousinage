@@ -18,7 +18,7 @@
  * forms, each form is wrapped in Unicode Bidi isolation marks (FSI U+2068 /
  * PDI U+2069) so mixed-direction scripts do not reorder.
  */
-import type { GenderedLabels, KinshipDescriptor } from './types.js';
+import type { GenderedLabels, KinshipDescriptor, UnionStatus } from './types.js';
 /** A relation graded by generation or distance, with a productive tail. */
 interface GradedTerm {
     /** Explicit forms keyed by grade (generation for lineal, distance otherwise). */
@@ -50,15 +50,26 @@ interface CousinRuleOrdinal {
 interface StepRule {
     ancestor: Record<string, GenderedLabels>;
     descendant: Record<string, GenderedLabels>;
+    /** The child of a parent's spouse. */
+    sibling: GenderedLabels;
     /** `{term}` = the ancestor or descendant term of the same generation. */
     pattern: string;
 }
+/**
+ * Adoptive relations: gendered patterns wrapping the term, a general one and
+ * optionally one per kind. `{term}` is the term, `{term_lc}` the term with its
+ * first letter in lower case (German "Adoptiv{term_lc}").
+ */
+type AdoptiveRule = {
+    pattern: GenderedLabels;
+} & Partial<Record<'ancestor' | 'descendant' | 'sibling' | 'pibling' | 'nibling' | 'cousin', GenderedLabels>>;
 export interface KinshipRules {
     self: string;
     neutral_separator: string;
-    spouse: GenderedLabels;
+    spouse: Record<UnionStatus, GenderedLabels>;
     sibling: GenderedLabels;
     half_sibling: GenderedLabels;
+    twin: GenderedLabels;
     ancestor: GradedTerm;
     descendant: GradedTerm;
     pibling: GradedTerm;
@@ -67,6 +78,8 @@ export interface KinshipRules {
     in_law: {
         pattern: string;
     };
+    adoptive: AdoptiveRule;
+    foster: Record<'ancestor' | 'descendant' | 'sibling', GenderedLabels>;
     step: StepRule;
 }
 /**

@@ -17,6 +17,8 @@ from functools import cache
 from importlib.resources import files
 from typing import Any
 
+from cousinage.topology import UNION_STATUSES
+
 FSI, PDI = "\u2068", "\u2069"
 
 #: The locales whose rules ship with the library.
@@ -57,13 +59,35 @@ def _graded(rule: dict[str, Any], grade: int, gender: str | None, sep: str) -> s
     return rule["prefix"] * max(grade - base, 0) + _pick(terms[str(base)], gender, sep)
 
 
-def _cousin(rule: dict[str, Any], degree: int, removal: int, gender: str | None, sep: str) -> str:
+def _lower_first(term: str) -> str:
+    """``term`` with its first letter in lower case, for compounds (German
+    *Adoptiv* + *Vater* → *Adoptivvater*)."""
+    for i, ch in enumerate(term):
+        if ch.isalpha():
+            return term[:i] + ch.lower() + term[i + 1 :]
+    return term
+
+
+def _adoptive(term: str, kind: str, gender: str | None, r: Rules) -> str:
+    """``term`` qualified as adoptive, with the pattern of ``kind`` if the
+    language lists one, else the general pattern."""
+    rule = r["adoptive"]
+    pattern = _pick(rule.get(kind) or rule["pattern"], gender, "")
+    return pattern.replace("{term_lc}", _lower_first(term)).replace("{term}", term)
+
+
+def _cousin(d: Descriptor, r: Rules) -> str:
+    rule = r["cousin"]
+    sep = r["neutral_separator"]
+    degree, removal, gender = d["degree"], d["removal"], d["gender"]
     if rule["style"] == "romance":
         exact = rule["degree_terms"].get(str(degree))
         if exact:
             base = _pick(exact, gender, sep)
         else:
             base = _pick(rule["degree_fallback"], gender, sep).replace("{degree_ordinal}", str(degree + 1))
+        if d.get("adoptive"):
+            base = _adoptive(base, "cousin", gender, r)
         if removal:
             plural = rule["removal_plural_suffix"] if removal >= rule["removal_plural_from"] else ""
             base += rule["removal_suffix"].replace("{removal}", str(removal)).replace("{plural}", plural)
@@ -74,6 +98,8 @@ def _cousin(rule: dict[str, Any], degree: int, removal: int, gender: str | None,
     if removal:
         removed = rule["removal_terms"].get(str(removal)) or rule["removal_fallback"].replace("{removal}", str(removal))
         base += " " + removed
+    if d.get("adoptive"):
+        base = _adoptive(base, "cousin", gender, r)
     return base
 
 
@@ -82,18 +108,27 @@ def _consanguineal(d: Descriptor, r: Rules) -> str:
     kind = d["kind"]
     if kind == "self":
         return str(r["self"])
-    if kind in ("ancestor", "descendant"):
-        return _graded(r[kind], d["generations"], d["gender"], sep)
-    if kind == "sibling":
-        return _pick(r["half_sibling"] if d["half"] else r["sibling"], d["gender"], sep)
-    if kind in ("pibling", "nibling"):
-        return _graded(r[kind], d["distance"], d["gender"], sep)
     if kind == "cousin":
-        return _cousin(r["cousin"], d["degree"], d["removal"], d["gender"], sep)
-    raise ValueError(f"not a consanguineal descriptor: {kind!r}")
+        return _cousin(d, r)
+    if d.get("foster"):
+        return _pick(r["foster"][kind], d["gender"], sep)
+    if kind in ("ancestor", "descendant"):
+        term = _graded(r[kind], d["generations"], d["gender"], sep)
+    elif kind == "sibling":
+        if d.get("birth_order") == "twin":
+            term = _pick(r["twin"], d["gender"], sep)
+        else:
+            term = _pick(r["half_sibling"] if d["half"] else r["sibling"], d["gender"], sep)
+    elif kind in ("pibling", "nibling"):
+        term = _graded(r[kind], d["distance"], d["gender"], sep)
+    else:
+        raise ValueError(f"not a consanguineal descriptor: {kind!r}")
+    return _adoptive(term, kind, d["gender"], r) if d.get("adoptive") else term
 
 
 def _step(core: Descriptor, r: Rules) -> str:
+    if core["kind"] == "sibling":
+        return _pick(r["step"]["sibling"], core["gender"], r["neutral_separator"])
     listed = r["step"][core["kind"]].get(str(core["generations"]))
     if listed:
         return _pick(listed, core["gender"], r["neutral_separator"])
@@ -105,7 +140,7 @@ def render(descriptor: Descriptor, rules_or_locale: Rules | str) -> str:
     r = rules(rules_or_locale) if isinstance(rules_or_locale, str) else rules_or_locale
     kind = descriptor["kind"]
     if kind == "spouse":
-        return _pick(r["spouse"], descriptor["gender"], r["neutral_separator"])
+        return _pick(r["spouse"][descriptor["status"]], descriptor["gender"], r["neutral_separator"])
     if kind == "in_law":
         return str(r["in_law"]["pattern"]).replace("{term}", _consanguineal(descriptor["core"], r))
     if kind == "step":
@@ -126,6 +161,10 @@ _COUSIN_FIELDS = {
     },
     "ordinal": {"style", "ordinals", "ordinal_fallback", "pattern", "removal_terms", "removal_fallback"},
 }
+#: The relations fostering names.
+_FOSTERED = ("ancestor", "descendant", "sibling")
+#: The keys of the adoptive rule: the general pattern, and one per kind.
+_ADOPTIVE_KEYS = ("pattern", "ancestor", "descendant", "sibling", "pibling", "nibling", "cousin")
 #: The grade each graded relation must list at least.
 _GRADED = {"ancestor": 1, "descendant": 1, "pibling": 2, "nibling": 2}
 
@@ -145,14 +184,28 @@ def validate(r: Rules) -> list[str]:
     for key in ("self", "neutral_separator"):
         if not isinstance(r.get(key), str):
             problems.append(f"{key} must be a string")
-    for key in ("spouse", "sibling", "half_sibling"):
+    for key in ("sibling", "half_sibling", "twin"):
         if not _gendered(r.get(key)):
             problems.append(f"{key} must have at least one of M/F/N")
+    spouse = r.get("spouse", {})
+    problems += [f"spouse.{s} must have at least one of M/F/N" for s in UNION_STATUSES if not _gendered(spouse.get(s))]
+    foster = r.get("foster", {})
+    problems += [f"foster.{k} must have at least one of M/F/N" for k in _FOSTERED if not _gendered(foster.get(k))]
+    adoptive = r.get("adoptive", {})
+    for key, pattern in adoptive.items():
+        if key not in _ADOPTIVE_KEYS:
+            problems.append(f"adoptive.{key} is not one of {list(_ADOPTIVE_KEYS)}")
+        elif not _gendered(pattern) or not all("{term" in str(v) for v in pattern.values()):
+            problems.append(f"adoptive.{key} must have M/F/N patterns containing '{{term}}' or '{{term_lc}}'")
+    if "pattern" not in adoptive:
+        problems.append("adoptive.pattern is missing")
     if "{term}" not in str(r.get("in_law", {}).get("pattern", "")):
         problems.append("in_law.pattern must contain '{term}'")
     step = r.get("step", {})
     if "{term}" not in str(step.get("pattern", "")):
         problems.append("step.pattern must contain '{term}'")
+    if not _gendered(step.get("sibling")):
+        problems.append("step.sibling must have at least one of M/F/N")
     for line in ("ancestor", "descendant"):
         forms = step.get(line)
         if not isinstance(forms, dict) or not all(g.isdigit() for g in forms):

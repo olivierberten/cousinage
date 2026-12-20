@@ -5,11 +5,16 @@ is covered by test_render.py and ts/golden.test.ts, against the golden snapshot
 of contract/golden.json.
 """
 
+from datetime import date
+
+import pytest
+
 from cousinage.topology import (
     Coordinate,
     KinGraph,
     _consanguineal_descriptor,
     kinship_descriptor,
+    kinship_descriptors,
     nearest_common_ancestor,
 )
 
@@ -229,8 +234,8 @@ def test_second_cousins_and_removal():
 def test_direct_spouse():
     g = KinGraph()
     g.add_spouse("A", "B")
-    assert kinship_descriptor(g, "A", "B", subject_gender="F") == {"kind": "spouse", "gender": "F"}
-    assert kinship_descriptor(g, "B", "A", subject_gender="M") == {"kind": "spouse", "gender": "M"}
+    assert kinship_descriptor(g, "A", "B", subject_gender="F") == {"kind": "spouse", "status": "married", "gender": "F"}
+    assert kinship_descriptor(g, "B", "A", subject_gender="M") == {"kind": "spouse", "status": "married", "gender": "M"}
 
 
 def test_sibling_in_law_via_spouse_of_relative():
@@ -351,7 +356,7 @@ def test_parent_has_no_side():
 
 def test_no_side_without_genders():
     g = _sided_family()
-    # Omitting genders leaves the descriptor side-free (back-compatible).
+    # Without genders the descriptor carries no side.
     assert kinship_descriptor(g, "Greta", "Bob", subject_gender="F") == {
         "kind": "ancestor",
         "generations": 2,
@@ -367,3 +372,194 @@ def test_no_side_when_connecting_parent_gender_unknown():
         "generations": 2,
         "gender": "F",
     }
+
+
+# ── Adoption, fostering, unions, birth order, several relationships ─────────
+
+
+def _adoptive_family() -> KinGraph:
+    """Ada is adopted by Paul, son of Gina; Paul's sister Rita has a son, Rob."""
+    g = KinGraph()
+    g.add_parent("Ada", "Paul", "adoptive")
+    g.add_parent("Paul", "Gina")
+    g.add_parent("Rita", "Gina")
+    g.add_parent("Rob", "Rita")
+    return g
+
+
+def test_an_adoption_is_walked_and_marks_every_relationship_through_it():
+    g = _adoptive_family()
+    assert kinship_descriptor(g, "Paul", "Ada", subject_gender="M") == {
+        "kind": "ancestor",
+        "generations": 1,
+        "gender": "M",
+        "adoptive": True,
+    }
+    assert kinship_descriptor(g, "Ada", "Gina", subject_gender="F") == {
+        "kind": "descendant",
+        "generations": 2,
+        "gender": "F",
+        "adoptive": True,
+    }
+    assert kinship_descriptor(g, "Rob", "Ada") == {
+        "kind": "cousin",
+        "degree": 1,
+        "removal": 0,
+        "gender": None,
+        "adoptive": True,
+    }
+    # Nothing between Paul and his sister needs the adoption.
+    assert kinship_descriptor(g, "Rita", "Paul") == {"kind": "sibling", "half": False, "gender": None}
+
+
+def test_a_birth_link_outranks_an_adoption_of_the_same_pair():
+    g = KinGraph()
+    g.add_parent("Ada", "Paul", "adoptive")
+    g.add_parent("Ada", "Paul")
+    g.add_parent("Bea", "Paul", "adoptive")
+    assert kinship_descriptor(g, "Paul", "Ada") == {"kind": "ancestor", "generations": 1, "gender": None}
+    assert kinship_descriptor(g, "Paul", "Bea")["adoptive"] is True
+
+
+def test_a_sibling_by_birth_through_one_parent_is_no_adoptive_sibling():
+    # Mia's husband Stan adopted her son Leo; Lou is their child by birth.
+    g = KinGraph()
+    g.add_parent("Leo", "Mia")
+    g.add_parent("Leo", "Stan", "adoptive")
+    g.add_parent("Lou", "Mia")
+    g.add_parent("Lou", "Stan")
+    assert kinship_descriptor(g, "Lou", "Leo") == {"kind": "sibling", "half": False, "gender": None}
+
+
+def test_fostering_names_the_direct_link_only():
+    g = KinGraph()
+    g.add_parent("Fay", "Olga", "foster")
+    g.add_parent("Olga", "Gina")
+    g.add_parent("Ken", "Olga")
+    assert kinship_descriptor(g, "Olga", "Fay", subject_gender="F") == {
+        "kind": "ancestor",
+        "generations": 1,
+        "gender": "F",
+        "foster": True,
+    }
+    assert kinship_descriptor(g, "Fay", "Olga") == {
+        "kind": "descendant",
+        "generations": 1,
+        "gender": None,
+        "foster": True,
+    }
+    assert kinship_descriptor(g, "Ken", "Fay", subject_gender="M") == {
+        "kind": "sibling",
+        "half": False,
+        "gender": "M",
+        "foster": True,
+    }
+    assert kinship_descriptor(g, "Gina", "Fay") is None
+
+
+def test_union_statuses_and_only_marriage_or_partnership_make_in_laws():
+    g = KinGraph()
+    g.add_parent("Mia", "Fred")
+    g.add_parent("Leo", "Mia")
+    g.add_spouse("Mia", "Stan", "former")
+    assert kinship_descriptor(g, "Stan", "Mia") == {"kind": "spouse", "status": "former", "gender": None}
+    assert kinship_descriptor(g, "Fred", "Stan") is None
+    assert kinship_descriptor(g, "Stan", "Leo") is None
+    g.add_spouse("Mia", "Stan", "partner")
+    assert kinship_descriptor(g, "Stan", "Mia")["status"] == "partner"
+    assert kinship_descriptor(g, "Fred", "Stan")["kind"] == "in_law"
+    assert kinship_descriptor(g, "Stan", "Leo")["kind"] == "step"
+    # A weaker union of the same pair does not replace a stronger one.
+    g.add_spouse("Mia", "Stan", "engaged")
+    assert kinship_descriptor(g, "Stan", "Mia")["status"] == "partner"
+    with pytest.raises(ValueError):
+        g.add_spouse("Mia", "Stan", "divorced")
+
+
+def test_engaged_names_the_fiance_only():
+    g = KinGraph()
+    g.add_parent("Mia", "Fred")
+    g.add_spouse("Mia", "Stan", "engaged")
+    assert kinship_descriptor(g, "Stan", "Mia", subject_gender="M") == {
+        "kind": "spouse",
+        "status": "engaged",
+        "gender": "M",
+    }
+    assert kinship_descriptor(g, "Fred", "Stan") is None
+
+
+def test_step_siblings_share_no_parent():
+    # Mia's son Leo and Stan's daughter Sue, Mia and Stan being married.
+    g = KinGraph()
+    g.add_parent("Leo", "Mia")
+    g.add_parent("Sue", "Stan")
+    g.add_spouse("Mia", "Stan")
+    assert kinship_descriptor(g, "Sue", "Leo", subject_gender="F") == {
+        "kind": "step",
+        "core": {"kind": "sibling", "gender": "F"},
+        "gender": "F",
+    }
+    # Their child together is a half-sibling of both, never a step-sibling.
+    g.add_parent("Ann", "Mia")
+    g.add_parent("Ann", "Stan")
+    g.add_parent("Leo", "Lars")
+    assert kinship_descriptors(g, "Ann", "Leo") == [{"kind": "sibling", "half": True, "gender": None}]
+
+
+def test_birth_order_and_twins():
+    g = _family()
+    g.set_birth("David", date(1980, 3, 1))
+    g.set_birth("Tom", date(1980, 3, 2))
+    assert kinship_descriptor(g, "Tom", "David", subject_gender="M") == {
+        "kind": "sibling",
+        "half": False,
+        "gender": "M",
+        "birth_order": "twin",
+    }
+    g.set_birth("Tom", date(1982, 1, 1))
+    assert kinship_descriptor(g, "Tom", "David")["birth_order"] == "younger"
+    assert kinship_descriptor(g, "David", "Tom")["birth_order"] == "older"
+
+
+def test_every_relationship_nearest_first():
+    # Tom married his first cousin Jill: her brother Jack is Tom's first cousin
+    # and, nearer, his brother-in-law.
+    g = _family()
+    g.add_parent("Jill", "P3")
+    g.add_spouse("Tom", "Jill")
+    assert kinship_descriptors(g, "Jack", "Tom") == [
+        {"kind": "in_law", "core": {"kind": "sibling", "half": False, "gender": None}, "gender": None},
+        {"kind": "cousin", "degree": 1, "removal": 0, "gender": None},
+    ]
+
+
+def test_double_first_cousins_are_one_relationship():
+    # Two brothers married two sisters.
+    g = KinGraph()
+    for child, parents in {"B1": ("GA", "GB"), "B2": ("GA", "GB"), "S1": ("GC", "GD"), "S2": ("GC", "GD")}.items():
+        for parent in parents:
+            g.add_parent(child, parent)
+    for child, parents in {"X": ("B1", "S1"), "Y": ("B2", "S2")}.items():
+        for parent in parents:
+            g.add_parent(child, parent)
+    assert kinship_descriptors(g, "X", "Y") == [{"kind": "cousin", "degree": 1, "removal": 0, "gender": None}]
+    assert nearest_common_ancestor(g, "X", "Y") == Coordinate(up=2, down=2, shared_ancestors=4)
+
+
+def test_a_relative_on_both_sides_has_both_relationships():
+    # Pat descends from GP through both of her parents, at two distances.
+    g = KinGraph()
+    g.add_parent("A", "GP")
+    g.add_parent("B", "GP")
+    g.add_parent("C", "B")
+    g.add_parent("Pat", "A")
+    g.add_parent("Pat", "C")
+    assert kinship_descriptors(g, "Pat", "GP") == [
+        {"kind": "descendant", "generations": 2, "gender": None},
+        {"kind": "descendant", "generations": 3, "gender": None},
+    ]
+
+
+def test_an_unknown_filiation_is_refused():
+    with pytest.raises(ValueError):
+        KinGraph().add_parent("A", "B", "step")

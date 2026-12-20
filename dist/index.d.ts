@@ -5,4 +5,4 @@
  * `import fr from 'cousinage/rules/fr.json'`.
  */
 export { renderKinship, type KinshipRules } from './render.js';
-export type { ConsanguinealDescriptor, Gender, GenderedLabels, KinshipDescriptor, KinshipSide, StepCore, } from './types.js';
+export type { BirthOrder, ConsanguinealDescriptor, Gender, GenderedLabels, KinshipDescriptor, KinshipSide, StepCore, UnionStatus, } from './types.js';

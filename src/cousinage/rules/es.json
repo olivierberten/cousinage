@@ -3,9 +3,26 @@
   "self": "uno mismo",
   "neutral_separator": "/",
   "spouse": {
-    "M": "esposo",
-    "F": "esposa",
-    "N": "cónyuge"
+    "married": {
+      "M": "esposo",
+      "F": "esposa",
+      "N": "cónyuge"
+    },
+    "partner": {
+      "M": "compañero",
+      "F": "compañera",
+      "N": "pareja"
+    },
+    "engaged": {
+      "M": "prometido",
+      "F": "prometida",
+      "N": "prometido/prometida"
+    },
+    "former": {
+      "M": "exesposo",
+      "F": "exesposa",
+      "N": "excónyuge"
+    }
   },
   "sibling": {
     "M": "hermano",
@@ -16,6 +33,11 @@
     "M": "medio hermano",
     "F": "media hermana",
     "N": "medio hermano/media hermana"
+  },
+  "twin": {
+    "M": "hermano gemelo",
+    "F": "hermana gemela",
+    "N": "hermano gemelo/hermana gemela"
   },
   "ancestor": {
     "terms": {
@@ -138,6 +160,30 @@
   "in_law": {
     "pattern": "{term} político/a"
   },
+  "adoptive": {
+    "pattern": {
+      "M": "{term} adoptivo",
+      "F": "{term} adoptiva",
+      "N": "{term} adoptivo/a"
+    }
+  },
+  "foster": {
+    "ancestor": {
+      "M": "padre de acogida",
+      "F": "madre de acogida",
+      "N": "padre/madre de acogida"
+    },
+    "descendant": {
+      "M": "hijo de acogida",
+      "F": "hija de acogida",
+      "N": "hijo/hija de acogida"
+    },
+    "sibling": {
+      "M": "hermano de acogida",
+      "F": "hermana de acogida",
+      "N": "hermano/hermana de acogida"
+    }
+  },
   "summary": "{{subject}} es {{term}} de {{other}}.",
   "step": {
     "ancestor": {
@@ -163,6 +209,11 @@
         "F": "nietastra",
         "N": "nietastro/nietastra"
       }
+    },
+    "sibling": {
+      "M": "hermanastro",
+      "F": "hermanastra",
+      "N": "hermanastro/hermanastra"
     },
     "pattern": "{term} político/a"
   }

@@ -12,21 +12,51 @@ grandparent, aunt at distance 2 vs 3, cousin of some degree and removal — see
 `contract/descriptor.md`). The rules file holds what the generator uses. Most of it is ordinary gendered word lists:
 
 ```jsonc
-"spouse":      { "M": "mari", "F": "épouse", "N": "conjoint" },
+"spouse": {                 // one entry per union status
+  "married": { "M": "mari", "F": "épouse", "N": "conjoint" },
+  "partner": { "M": "compagnon", "F": "compagne", "N": "compagnon/compagne" },
+  "engaged": { "M": "fiancé", "F": "fiancée", "N": "fiancé/fiancée" },
+  "former":  { "M": "ex-mari", "F": "ex-épouse", "N": "ex-conjoint" }
+},
 "sibling":     { "M": "frère", "F": "sœur", "N": "frère/sœur" },
 "half_sibling":{ "M": "demi-frère", "F": "demi-sœur", "N": "demi-frère/demi-sœur" },
-"in_law":      { "pattern": "{term} par alliance" }   // {term} = the base relation
+"twin":        { "M": "frère jumeau", "F": "sœur jumelle", "N": "jumeau/jumelle" },
+"in_law":      { "pattern": "{term} par alliance" },  // {term} = the base relation
+"foster": {                 // fostering names the direct link only
+  "ancestor":   { "M": "père d'accueil", "F": "mère d'accueil", "N": "parent d'accueil" },
+  "descendant": { "M": "fils accueilli", "F": "fille accueillie", "N": "enfant accueilli" },
+  "sibling":    { "M": "frère d'accueil", "F": "sœur d'accueil", "N": "frère/sœur d'accueil" }
+}
 ```
 
-`step` names the spouse of an ancestor (step-parent, step-grandparent…) and a
-descendant of a spouse (step-child…). List the words your language has, keyed
-by generation; a generation not listed is the ancestor or descendant term
-wrapped in `pattern`:
+`adoptive` qualifies any blood relation that needs an adoption. It holds
+gendered *patterns*: `pattern` for every kind, and optionally one per kind
+(`ancestor`, `descendant`, `sibling`, `pibling`, `nibling`, `cousin`) where the
+word changes. `{term}` is the relation's term; `{term_lc}` is the same with its
+first letter in lower case, for languages that make a compound:
+
+```jsonc
+"adoptive": { "pattern": { "M": "{term} adoptif", "F": "{term} adoptive", "N": "{term} adoptif" } }
+// English: adoptive father, but adopted son
+"adoptive": { "pattern": { "N": "adoptive {term}" }, "descendant": { "N": "adopted {term}" } }
+// German: Adoptiv + Vater = Adoptivvater
+"adoptive": { "pattern": { "N": "Adoptiv{term_lc}" } }
+```
+
+A cousin's removal comes after the qualifier (*cousine germaine adoptive (1
+génération d'écart)*).
+
+`step` names the spouse of an ancestor (step-parent, step-grandparent…), a
+descendant of a spouse (step-child…) and the child of a parent's spouse
+(`sibling`, step-sibling). List the words your language has, keyed by
+generation; a generation not listed is the ancestor or descendant term wrapped
+in `pattern`:
 
 ```jsonc
 "step": {
   "ancestor":   { "1": { "M": "beau-père", "F": "belle-mère", "N": "beau-parent" } },
   "descendant": { "1": { "M": "beau-fils", "F": "belle-fille", "N": "beau-fils/belle-fille" } },
+  "sibling":    { "M": "quasi-frère", "F": "quasi-sœur", "N": "quasi-frère/quasi-sœur" },
   "pattern": "{term} par alliance"   // generation 2 = grand-père par alliance
 }
 ```

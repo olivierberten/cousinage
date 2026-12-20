@@ -24,6 +24,7 @@ import type {
   GenderedLabels,
   KinshipDescriptor,
   StepCore,
+  UnionStatus,
 } from './types.js';
 
 const FSI = '\u2068';
@@ -62,21 +63,34 @@ interface CousinRuleOrdinal {
 interface StepRule {
   ancestor: Record<string, GenderedLabels>;
   descendant: Record<string, GenderedLabels>;
+  /** The child of a parent's spouse. */
+  sibling: GenderedLabels;
   /** `{term}` = the ancestor or descendant term of the same generation. */
   pattern: string;
 }
+/**
+ * Adoptive relations: gendered patterns wrapping the term, a general one and
+ * optionally one per kind. `{term}` is the term, `{term_lc}` the term with its
+ * first letter in lower case (German "Adoptiv{term_lc}").
+ */
+type AdoptiveRule = { pattern: GenderedLabels } & Partial<
+  Record<'ancestor' | 'descendant' | 'sibling' | 'pibling' | 'nibling' | 'cousin', GenderedLabels>
+>;
 export interface KinshipRules {
   self: string;
   neutral_separator: string;
-  spouse: GenderedLabels;
+  spouse: Record<UnionStatus, GenderedLabels>;
   sibling: GenderedLabels;
   half_sibling: GenderedLabels;
+  twin: GenderedLabels;
   ancestor: GradedTerm;
   descendant: GradedTerm;
   pibling: GradedTerm;
   nibling: GradedTerm;
   cousin: CousinRuleRomance | CousinRuleOrdinal;
   in_law: { pattern: string };
+  adoptive: AdoptiveRule;
+  foster: Record<'ancestor' | 'descendant' | 'sibling', GenderedLabels>;
   step: StepRule;
 }
 
@@ -104,18 +118,31 @@ function gradedTerm(rule: GradedTerm, grade: number, gender: Gender, sep: string
   return rule.prefix.repeat(steps) + pick(rule.terms[String(base)], gender, sep);
 }
 
+/** `term` with its first letter in lower case, for compounds (German Adoptiv + Vater). */
+function lowerFirst(term: string): string {
+  const i = term.search(/\p{L}/u);
+  return i < 0 ? term : term.slice(0, i) + term[i].toLowerCase() + term.slice(i + 1);
+}
+
+/** `term` qualified as adoptive, with the pattern of `kind` if listed, else the general one. */
+function adoptive(term: string, kind: keyof AdoptiveRule, gender: Gender, rules: KinshipRules): string {
+  const pattern = pick(rules.adoptive[kind] ?? rules.adoptive.pattern, gender, '');
+  return pattern.replaceAll('{term_lc}', lowerFirst(term)).replaceAll('{term}', term);
+}
+
 function cousin(
-  rule: KinshipRules['cousin'],
-  degree: number,
-  removal: number,
-  gender: Gender,
-  sep: string,
+  d: Extract<ConsanguinealDescriptor, { kind: 'cousin' }>,
+  rules: KinshipRules,
 ): string {
+  const rule = rules.cousin;
+  const sep = rules.neutral_separator;
+  const { degree, removal, gender } = d;
   if (rule.style === 'romance') {
     const exact = rule.degree_terms[String(degree)];
     let base = exact
       ? pick(exact, gender, sep)
       : pick(rule.degree_fallback, gender, sep).replaceAll('{degree_ordinal}', String(degree + 1));
+    if (d.adoptive) base = adoptive(base, 'cousin', gender, rules);
     if (removal > 0) {
       const plural = removal >= rule.removal_plural_from ? rule.removal_plural_suffix : '';
       base += rule.removal_suffix
@@ -130,30 +157,42 @@ function cousin(
   if (removal > 0) {
     base += ' ' + (rule.removal_terms[String(removal)] ?? rule.removal_fallback.replaceAll('{removal}', String(removal)));
   }
-  return base;
+  return d.adoptive ? adoptive(base, 'cousin', gender, rules) : base;
 }
 
 function consanguineal(d: ConsanguinealDescriptor, rules: KinshipRules): string {
   const sep = rules.neutral_separator;
-  switch (d.kind) {
-    case 'self':
-      return rules.self;
-    case 'ancestor':
-      return gradedTerm(rules.ancestor, d.generations, d.gender, sep);
-    case 'descendant':
-      return gradedTerm(rules.descendant, d.generations, d.gender, sep);
-    case 'sibling':
-      return pick(d.half ? rules.half_sibling : rules.sibling, d.gender, sep);
-    case 'pibling':
-      return gradedTerm(rules.pibling, d.distance, d.gender, sep);
-    case 'nibling':
-      return gradedTerm(rules.nibling, d.distance, d.gender, sep);
-    case 'cousin':
-      return cousin(rules.cousin, d.degree, d.removal, d.gender, sep);
+  if (d.kind === 'self') return rules.self;
+  if (d.kind === 'cousin') return cousin(d, rules);
+  if ((d.kind === 'ancestor' || d.kind === 'descendant' || d.kind === 'sibling') && d.foster) {
+    return pick(rules.foster[d.kind], d.gender, sep);
   }
+  let term: string;
+  switch (d.kind) {
+    case 'ancestor':
+      term = gradedTerm(rules.ancestor, d.generations, d.gender, sep);
+      break;
+    case 'descendant':
+      term = gradedTerm(rules.descendant, d.generations, d.gender, sep);
+      break;
+    case 'sibling':
+      term =
+        d.birth_order === 'twin'
+          ? pick(rules.twin, d.gender, sep)
+          : pick(d.half ? rules.half_sibling : rules.sibling, d.gender, sep);
+      break;
+    case 'pibling':
+      term = gradedTerm(rules.pibling, d.distance, d.gender, sep);
+      break;
+    case 'nibling':
+      term = gradedTerm(rules.nibling, d.distance, d.gender, sep);
+      break;
+  }
+  return d.adoptive ? adoptive(term, d.kind, d.gender, rules) : term;
 }
 
 function step(core: StepCore, rules: KinshipRules): string {
+  if (core.kind === 'sibling') return pick(rules.step.sibling, core.gender, rules.neutral_separator);
   const listed = rules.step[core.kind][String(core.generations)];
   if (listed) return pick(listed, core.gender, rules.neutral_separator);
   return rules.step.pattern.replaceAll('{term}', consanguineal(core, rules));
@@ -167,7 +206,7 @@ function step(core: StepCore, rules: KinshipRules): string {
  */
 export function renderKinship(descriptor: KinshipDescriptor, rules: KinshipRules): string {
   if (descriptor.kind === 'spouse') {
-    return pick(rules.spouse, descriptor.gender, rules.neutral_separator);
+    return pick(rules.spouse[descriptor.status], descriptor.gender, rules.neutral_separator);
   }
   if (descriptor.kind === 'in_law') {
     const core = consanguineal(descriptor.core, rules);

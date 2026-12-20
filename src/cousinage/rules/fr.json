@@ -3,9 +3,26 @@
   "self": "soi-même",
   "neutral_separator": "/",
   "spouse": {
-    "M": "mari",
-    "F": "épouse",
-    "N": "conjoint"
+    "married": {
+      "M": "mari",
+      "F": "épouse",
+      "N": "conjoint"
+    },
+    "partner": {
+      "M": "compagnon",
+      "F": "compagne",
+      "N": "compagnon/compagne"
+    },
+    "engaged": {
+      "M": "fiancé",
+      "F": "fiancée",
+      "N": "fiancé/fiancée"
+    },
+    "former": {
+      "M": "ex-mari",
+      "F": "ex-épouse",
+      "N": "ex-conjoint"
+    }
   },
   "sibling": {
     "M": "frère",
@@ -16,6 +33,11 @@
     "M": "demi-frère",
     "F": "demi-sœur",
     "N": "demi-frère/demi-sœur"
+  },
+  "twin": {
+    "M": "frère jumeau",
+    "F": "sœur jumelle",
+    "N": "jumeau/jumelle"
   },
   "ancestor": {
     "terms": {
@@ -103,6 +125,30 @@
   "in_law": {
     "pattern": "{term} par alliance"
   },
+  "adoptive": {
+    "pattern": {
+      "M": "{term} adoptif",
+      "F": "{term} adoptive",
+      "N": "{term} adoptif"
+    }
+  },
+  "foster": {
+    "ancestor": {
+      "M": "père d'accueil",
+      "F": "mère d'accueil",
+      "N": "parent d'accueil"
+    },
+    "descendant": {
+      "M": "fils accueilli",
+      "F": "fille accueillie",
+      "N": "enfant accueilli"
+    },
+    "sibling": {
+      "M": "frère d'accueil",
+      "F": "sœur d'accueil",
+      "N": "frère/sœur d'accueil"
+    }
+  },
   "summary": "{{subject}} est {{term}} de {{other}}.",
   "step": {
     "ancestor": {
@@ -118,6 +164,11 @@
         "F": "belle-fille",
         "N": "beau-fils/belle-fille"
       }
+    },
+    "sibling": {
+      "M": "quasi-frère",
+      "F": "quasi-sœur",
+      "N": "quasi-frère/quasi-sœur"
     },
     "pattern": "{term} par alliance"
   }

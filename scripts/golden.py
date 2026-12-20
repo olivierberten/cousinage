@@ -2,15 +2,11 @@
 """Render every case of the golden snapshot and compare it, or rewrite it.
 
 The snapshot, ``contract/golden.json``, pins the term of every coordinate up to
-six generations, every in-law and step relation, in every gender and locale.
-Its keys:
+six generations, every union status, adoptive and foster relation, twin,
+in-law and step relation, in every gender and locale. It is a list of cases
+``{"locale", "descriptor", "term"}``, which each renderer renders and compares.
 
-- ``spouse|<loc>|<gender>``
-- ``consang|<loc>|<up>|<down>|<shared parents>|<gender>`` (``shared`` 1 = half)
-- ``inlaw|<loc>|<up>|<down>|<gender>``
-- ``step|<loc>|<ancestor or descendant>|<generations>|<gender>``
-
-``<gender>`` is ``M``, ``F`` or ``_`` (unknown). Run from the repository root:
+Run from the repository root:
 
     python scripts/golden.py [--write]
 """
@@ -25,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from cousinage.render import LOCALES, render, rules  # noqa: E402
+from cousinage.topology import UNION_STATUSES  # noqa: E402
 
 GOLDEN = ROOT / "contract" / "golden.json"
 
@@ -46,44 +43,62 @@ def from_coordinate(up: int, down: int, half: bool, gender: str | None) -> dict:
     return {"kind": "cousin", "degree": min(up, down) - 1, "removal": abs(up - down), "gender": gender}
 
 
-def expected() -> dict[str, str]:
+def descriptors() -> list[dict]:
+    """Every descriptor the snapshot pins, in one locale."""
+    out: list[dict] = []
+    for gender in ("M", "F", None):
+        out += [{"kind": "spouse", "status": status, "gender": gender} for status in UNION_STATUSES]
+        for up in range(0, 7):
+            for down in range(0, 7):
+                if up == 0 and down == 0:
+                    continue
+                for half in (False, True):
+                    out.append(from_coordinate(up, down, half, gender))
+                if up <= 4 and down <= 4:
+                    out.append({**from_coordinate(up, down, False, gender), "adoptive": True})
+        for kind in ("ancestor", "descendant"):
+            out.append({"kind": kind, "generations": 1, "gender": gender, "foster": True})
+        out.append({"kind": "sibling", "half": False, "gender": gender, "foster": True})
+        for half in (False, True):
+            twin = {"kind": "sibling", "half": half, "gender": gender, "birth_order": "twin"}
+            out += [twin, {**twin, "adoptive": True}]
+        out.append({"kind": "sibling", "half": False, "gender": gender, "birth_order": "older"})
+        for up, down in [(1, 1), (0, 1), (1, 0), (2, 2), (1, 2), (2, 1), (0, 2)]:
+            core = from_coordinate(up, down, False, gender)
+            out.append({"kind": "in_law", "core": core, "gender": gender})
+            out.append({"kind": "in_law", "core": {**core, "adoptive": True}, "gender": gender})
+        for line in ("ancestor", "descendant"):
+            for generations in range(1, 5):
+                core = {"kind": line, "generations": generations, "gender": gender}
+                out.append({"kind": "step", "core": core, "gender": gender})
+        out.append({"kind": "step", "core": {"kind": "sibling", "gender": gender}, "gender": gender})
+    distinct: list[dict] = []
+    for d in out:
+        if d not in distinct:
+            distinct.append(d)
+    return distinct
+
+
+def expected() -> list[dict]:
     """Every case of the snapshot, rendered from the rules as they stand."""
-    out: dict[str, str] = {}
-    for loc in LOCALES:
-        r = rules(loc)
-        for gender in ("M", "F", None):
-            g = gender or "_"
-            out[f"spouse|{loc}|{g}"] = render({"kind": "spouse", "gender": gender}, r)
-            for up in range(0, 7):
-                for down in range(0, 7):
-                    for shared in (1, 2):
-                        if up == 0 and down == 0:
-                            continue
-                        out[f"consang|{loc}|{up}|{down}|{shared}|{g}"] = render(
-                            from_coordinate(up, down, shared == 1, gender), r
-                        )
-            for up, down in [(1, 1), (0, 1), (1, 0), (2, 2), (1, 2), (2, 1), (0, 2)]:
-                core = from_coordinate(up, down, False, gender)
-                out[f"inlaw|{loc}|{up}|{down}|{g}"] = render({"kind": "in_law", "core": core, "gender": gender}, r)
-            for line in ("ancestor", "descendant"):
-                for generations in range(1, 5):
-                    core = {"kind": line, "generations": generations, "gender": gender}
-                    out[f"step|{loc}|{line}|{generations}|{g}"] = render(
-                        {"kind": "step", "core": core, "gender": gender}, r
-                    )
-    return out
+    return [{"locale": loc, "descriptor": d, "term": render(d, rules(loc))} for loc in LOCALES for d in descriptors()]
+
+
+def _key(case: dict) -> str:
+    return case["locale"] + " " + json.dumps(case["descriptor"], sort_keys=True)
 
 
 def main() -> int:
     cases = expected()
     if "--write" in sys.argv:
-        GOLDEN.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        GOLDEN.write_text(json.dumps(cases, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"wrote {len(cases)} cases to {GOLDEN}")
         return 0
-    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    wrong = [k for k in sorted(set(cases) | set(golden)) if cases.get(k) != golden.get(k)]
+    now = {_key(c): c["term"] for c in cases}
+    frozen = {_key(c): c["term"] for c in json.loads(GOLDEN.read_text(encoding="utf-8"))}
+    wrong = [k for k in sorted(set(now) | set(frozen)) if now.get(k) != frozen.get(k)]
     for key in wrong[:20]:
-        print(f"{key}: {cases.get(key)!r} != golden {golden.get(key)!r}")
+        print(f"{key}: {now.get(key)!r} != golden {frozen.get(key)!r}")
     print(f"{len(cases)} cases, {len(wrong)} differing")
     return 1 if wrong else 0
 

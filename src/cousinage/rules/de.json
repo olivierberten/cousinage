@@ -3,9 +3,26 @@
   "self": "man selbst",
   "neutral_separator": "/",
   "spouse": {
-    "M": "Ehemann",
-    "F": "Ehefrau",
-    "N": "Ehepartner"
+    "married": {
+      "M": "Ehemann",
+      "F": "Ehefrau",
+      "N": "Ehepartner"
+    },
+    "partner": {
+      "M": "Lebensgefährte",
+      "F": "Lebensgefährtin",
+      "N": "Lebensgefährte/Lebensgefährtin"
+    },
+    "engaged": {
+      "M": "Verlobter",
+      "F": "Verlobte",
+      "N": "Verlobter/Verlobte"
+    },
+    "former": {
+      "M": "Ex-Mann",
+      "F": "Ex-Frau",
+      "N": "Ex-Ehepartner"
+    }
   },
   "sibling": {
     "M": "Bruder",
@@ -16,6 +33,11 @@
     "M": "Halbbruder",
     "F": "Halbschwester",
     "N": "Halbbruder/Halbschwester"
+  },
+  "twin": {
+    "M": "Zwillingsbruder",
+    "F": "Zwillingsschwester",
+    "N": "Zwilling"
   },
   "ancestor": {
     "terms": {
@@ -138,6 +160,28 @@
   "in_law": {
     "pattern": "{term} (angeheiratet)"
   },
+  "adoptive": {
+    "pattern": {
+      "N": "Adoptiv{term_lc}"
+    }
+  },
+  "foster": {
+    "ancestor": {
+      "M": "Pflegevater",
+      "F": "Pflegemutter",
+      "N": "Pflegeelternteil"
+    },
+    "descendant": {
+      "M": "Pflegesohn",
+      "F": "Pflegetochter",
+      "N": "Pflegekind"
+    },
+    "sibling": {
+      "M": "Pflegebruder",
+      "F": "Pflegeschwester",
+      "N": "Pflegebruder/Pflegeschwester"
+    }
+  },
   "summary": "{{subject}} ist {{term}} von {{other}}.",
   "step": {
     "ancestor": {
@@ -163,6 +207,11 @@
         "F": "Stiefenkelin",
         "N": "Stiefenkelkind"
       }
+    },
+    "sibling": {
+      "M": "Stiefbruder",
+      "F": "Stiefschwester",
+      "N": "Stiefbruder/Stiefschwester"
     },
     "pattern": "Stief-{term}"
   }

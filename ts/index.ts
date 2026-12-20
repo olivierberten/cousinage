@@ -6,10 +6,12 @@
  */
 export { renderKinship, type KinshipRules } from './render.js';
 export type {
+  BirthOrder,
   ConsanguinealDescriptor,
   Gender,
   GenderedLabels,
   KinshipDescriptor,
   KinshipSide,
   StepCore,
+  UnionStatus,
 } from './types.js';

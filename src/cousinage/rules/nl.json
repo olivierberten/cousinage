@@ -3,9 +3,24 @@
   "self": "zichzelf",
   "neutral_separator": "/",
   "spouse": {
-    "M": "echtgenoot",
-    "F": "echtgenote",
-    "N": "partner"
+    "married": {
+      "M": "echtgenoot",
+      "F": "echtgenote",
+      "N": "partner"
+    },
+    "partner": {
+      "N": "partner"
+    },
+    "engaged": {
+      "M": "verloofde",
+      "F": "verloofde",
+      "N": "verloofde"
+    },
+    "former": {
+      "M": "ex-man",
+      "F": "ex-vrouw",
+      "N": "ex-partner"
+    }
   },
   "sibling": {
     "M": "broer",
@@ -16,6 +31,11 @@
     "M": "halfbroer",
     "F": "halfzus",
     "N": "halfbroer/halfzus"
+  },
+  "twin": {
+    "M": "tweelingbroer",
+    "F": "tweelingzus",
+    "N": "tweelingbroer/tweelingzus"
   },
   "ancestor": {
     "terms": {
@@ -123,6 +143,28 @@
   "in_law": {
     "pattern": "{term} (aangetrouwd)"
   },
+  "adoptive": {
+    "pattern": {
+      "N": "adoptie{term}"
+    }
+  },
+  "foster": {
+    "ancestor": {
+      "M": "pleegvader",
+      "F": "pleegmoeder",
+      "N": "pleegouder"
+    },
+    "descendant": {
+      "M": "pleegzoon",
+      "F": "pleegdochter",
+      "N": "pleegkind"
+    },
+    "sibling": {
+      "M": "pleegbroer",
+      "F": "pleegzus",
+      "N": "pleegbroer/pleegzus"
+    }
+  },
   "summary": "{{subject}} is {{term}} van {{other}}.",
   "step": {
     "ancestor": {
@@ -148,6 +190,11 @@
         "F": "stiefkleindochter",
         "N": "stiefkleinkind"
       }
+    },
+    "sibling": {
+      "M": "stiefbroer",
+      "F": "stiefzus",
+      "N": "stiefbroer/stiefzus"
     },
     "pattern": "stief{term}"
   }
