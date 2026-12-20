@@ -1,0 +1,30 @@
+{
+  "name": "cousinage",
+  "version": "0.1.0",
+  "description": "The term naming how two people of a family tree are related, in several languages",
+  "license": "MIT",
+  "author": "Olivier Berten",
+  "repository": "github:olivierberten/cousinage",
+  "keywords": ["kinship", "genealogy", "family tree", "relationship", "i18n"],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./rules/*.json": "./src/cousinage/rules/*.json"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "src/cousinage/rules"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "_comment": "Morphology rules of cousinage (render.py, ts/render.ts). Graded relations (ancestor, descendant, pibling, nibling) use a `terms` map keyed by generation/distance plus a single `prefix` morpheme stacked for grades deeper than the deepest listed term. Pin as many explicit grades as your language needs (e.g. irregular Dutch betovergrootvader); the prefix only fills the regular tail. cousin.* is style-dependent — see docs/TRANSLATING.md and contract/descriptor.md.",
+  "self": "soi-même",
+  "neutral_separator": "/",
+  "spouse": {
+    "M": "mari",
+    "F": "épouse",
+    "N": "conjoint"
+  },
+  "sibling": {
+    "M": "frère",
+    "F": "sœur",
+    "N": "frère/sœur"
+  },
+  "half_sibling": {
+    "M": "demi-frère",
+    "F": "demi-sœur",
+    "N": "demi-frère/demi-sœur"
+  },
+  "ancestor": {
+    "terms": {
+      "1": {
+        "M": "père",
+        "F": "mère",
+        "N": "parent"
+      },
+      "2": {
+        "M": "grand-père",
+        "F": "grand-mère",
+        "N": "grand-parent"
+      }
+    },
+    "prefix": "arrière-"
+  },
+  "descendant": {
+    "terms": {
+      "1": {
+        "M": "fils",
+        "F": "fille",
+        "N": "enfant"
+      },
+      "2": {
+        "M": "petit-fils",
+        "F": "petite-fille",
+        "N": "petit-enfant"
+      }
+    },
+    "prefix": "arrière-"
+  },
+  "pibling": {
+    "terms": {
+      "2": {
+        "M": "oncle",
+        "F": "tante",
+        "N": "oncle/tante"
+      },
+      "3": {
+        "M": "grand-oncle",
+        "F": "grand-tante",
+        "N": "grand-oncle/tante"
+      }
+    },
+    "prefix": "arrière-"
+  },
+  "nibling": {
+    "terms": {
+      "2": {
+        "M": "neveu",
+        "F": "nièce",
+        "N": "neveu/nièce"
+      },
+      "3": {
+        "M": "grand-neveu",
+        "F": "grand-nièce",
+        "N": "grand-neveu/nièce"
+      }
+    },
+    "prefix": "arrière-"
+  },
+  "cousin": {
+    "style": "romance",
+    "degree_terms": {
+      "1": {
+        "M": "cousin germain",
+        "F": "cousine germaine",
+        "N": "cousin germain/cousine germaine"
+      },
+      "2": {
+        "M": "cousin issu de germain",
+        "F": "cousine issue de germain",
+        "N": "cousin issu de germain/cousine issue de germain"
+      }
+    },
+    "degree_fallback": {
+      "M": "cousin au {degree_ordinal}e degré",
+      "F": "cousine au {degree_ordinal}e degré",
+      "N": "cousin·e au {degree_ordinal}e degré"
+    },
+    "removal_suffix": " ({removal} génération{plural} d'écart)",
+    "removal_plural_from": 2,
+    "removal_plural_suffix": "s"
+  },
+  "in_law": {
+    "pattern": "{term} par alliance"
+  },
+  "summary": "{{subject}} est {{term}} de {{other}}.",
+  "step": {
+    "ancestor": {
+      "1": {
+        "M": "beau-père",
+        "F": "belle-mère",
+        "N": "beau-parent"
+      }
+    },
+    "descendant": {
+      "1": {
+        "M": "beau-fils",
+        "F": "belle-fille",
+        "N": "beau-fils/belle-fille"
+      }
+    },
+    "pattern": "{term} par alliance"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "_comment": "Morphology rules of cousinage (render.py, ts/render.ts). Graded relations (ancestor, descendant, pibling, nibling) use a `terms` map keyed by generation/distance plus a single `prefix` morpheme stacked for grades deeper than the deepest listed term. Pin as many explicit grades as your language needs (e.g. irregular Dutch betovergrootvader); the prefix only fills the regular tail. cousin.* is style-dependent — see docs/TRANSLATING.md and contract/descriptor.md.",
+  "self": "man selbst",
+  "neutral_separator": "/",
+  "spouse": {
+    "M": "Ehemann",
+    "F": "Ehefrau",
+    "N": "Ehepartner"
+  },
+  "sibling": {
+    "M": "Bruder",
+    "F": "Schwester",
+    "N": "Bruder/Schwester"
+  },
+  "half_sibling": {
+    "M": "Halbbruder",
+    "F": "Halbschwester",
+    "N": "Halbbruder/Halbschwester"
+  },
+  "ancestor": {
+    "terms": {
+      "1": {
+        "M": "Vater",
+        "F": "Mutter",
+        "N": "Elternteil"
+      },
+      "2": {
+        "M": "Großvater",
+        "F": "Großmutter",
+        "N": "Großelternteil"
+      },
+      "3": {
+        "M": "Urgroßvater",
+        "F": "Urgroßmutter",
+        "N": "Urgroßelternteil"
+      },
+      "4": {
+        "M": "Ururgroßvater",
+        "F": "Ururgroßmutter",
+        "N": "Ururgroßelternteil"
+      }
+    },
+    "prefix": "Ur"
+  },
+  "descendant": {
+    "terms": {
+      "1": {
+        "M": "Sohn",
+        "F": "Tochter",
+        "N": "Kind"
+      },
+      "2": {
+        "M": "Enkel",
+        "F": "Enkelin",
+        "N": "Enkelkind"
+      },
+      "3": {
+        "M": "Urenkel",
+        "F": "Urenkelin",
+        "N": "Urenkelkind"
+      },
+      "4": {
+        "M": "Ururenkel",
+        "F": "Ururenkelin",
+        "N": "Ururenkelkind"
+      }
+    },
+    "prefix": "Ur"
+  },
+  "pibling": {
+    "terms": {
+      "2": {
+        "M": "Onkel",
+        "F": "Tante",
+        "N": "Onkel/Tante"
+      },
+      "3": {
+        "M": "Großonkel",
+        "F": "Großtante",
+        "N": "Großonkel/Großtante"
+      }
+    },
+    "prefix": "Ur"
+  },
+  "nibling": {
+    "terms": {
+      "2": {
+        "M": "Neffe",
+        "F": "Nichte",
+        "N": "Neffe/Nichte"
+      },
+      "3": {
+        "M": "Großneffe",
+        "F": "Großnichte",
+        "N": "Großneffe/Großnichte"
+      }
+    },
+    "prefix": "Ur"
+  },
+  "cousin": {
+    "style": "romance",
+    "degree_terms": {
+      "1": {
+        "M": "Cousin",
+        "F": "Cousine",
+        "N": "Cousin/Cousine"
+      },
+      "2": {
+        "M": "Cousin zweiten Grades",
+        "F": "Cousine zweiten Grades",
+        "N": "Cousin zweiten Grades/Cousine zweiten Grades"
+      },
+      "3": {
+        "M": "Cousin dritten Grades",
+        "F": "Cousine dritten Grades",
+        "N": "Cousin dritten Grades/Cousine dritten Grades"
+      },
+      "4": {
+        "M": "Cousin vierten Grades",
+        "F": "Cousine vierten Grades",
+        "N": "Cousin vierten Grades/Cousine vierten Grades"
+      },
+      "5": {
+        "M": "Cousin fünften Grades",
+        "F": "Cousine fünften Grades",
+        "N": "Cousin fünften Grades/Cousine fünften Grades"
+      }
+    },
+    "degree_fallback": {
+      "M": "Cousin {degree_ordinal}. Grades",
+      "F": "Cousine {degree_ordinal}. Grades",
+      "N": "Cousin {degree_ordinal}. Grades/Cousine {degree_ordinal}. Grades"
+    },
+    "removal_suffix": " ({removal} Generation{plural} entfernt)",
+    "removal_plural_from": 2,
+    "removal_plural_suffix": "en"
+  },
+  "in_law": {
+    "pattern": "{term} (angeheiratet)"
+  },
+  "summary": "{{subject}} ist {{term}} von {{other}}.",
+  "step": {
+    "ancestor": {
+      "1": {
+        "M": "Stiefvater",
+        "F": "Stiefmutter",
+        "N": "Stiefelternteil"
+      },
+      "2": {
+        "M": "Stiefgroßvater",
+        "F": "Stiefgroßmutter",
+        "N": "Stiefgroßelternteil"
+      }
+    },
+    "descendant": {
+      "1": {
+        "M": "Stiefsohn",
+        "F": "Stieftochter",
+        "N": "Stiefkind"
+      },
+      "2": {
+        "M": "Stiefenkel",
+        "F": "Stiefenkelin",
+        "N": "Stiefenkelkind"
+      }
+    },
+    "pattern": "Stief-{term}"
+  }
+}

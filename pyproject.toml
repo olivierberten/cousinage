@@ -1,0 +1,44 @@
+[project]
+name = "cousinage"
+version = "0.1.0"
+description = "How two people of a family tree are related, and the term naming it in several languages"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Olivier Berten"}]
+requires-python = ">=3.11,<4.0"
+keywords = ["kinship", "genealogy", "family tree", "relationship", "i18n"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Sociology :: Genealogy",
+]
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2.0",
+    "ruff>=0.13.0",
+    "mypy>=1.12.0",
+]
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{include = "cousinage", from = "src"}]
+include = [{ path = "src/cousinage/rules/*.json", format = ["sdist", "wheel"] }]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

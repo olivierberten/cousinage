@@ -1,0 +1,169 @@
+{
+  "_comment": "Morphology rules of cousinage (render.py, ts/render.ts). Graded relations (ancestor, descendant, pibling, nibling) use a `terms` map keyed by generation/distance plus a single `prefix` morpheme stacked for grades deeper than the deepest listed term. Pin as many explicit grades as your language needs (e.g. irregular Dutch betovergrootvader); the prefix only fills the regular tail. cousin.* is style-dependent — see docs/TRANSLATING.md and contract/descriptor.md.",
+  "self": "uno mismo",
+  "neutral_separator": "/",
+  "spouse": {
+    "M": "esposo",
+    "F": "esposa",
+    "N": "cónyuge"
+  },
+  "sibling": {
+    "M": "hermano",
+    "F": "hermana",
+    "N": "hermano/hermana"
+  },
+  "half_sibling": {
+    "M": "medio hermano",
+    "F": "media hermana",
+    "N": "medio hermano/media hermana"
+  },
+  "ancestor": {
+    "terms": {
+      "1": {
+        "M": "padre",
+        "F": "madre",
+        "N": "progenitor"
+      },
+      "2": {
+        "M": "abuelo",
+        "F": "abuela",
+        "N": "abuelo/abuela"
+      },
+      "3": {
+        "M": "bisabuelo",
+        "F": "bisabuela",
+        "N": "bisabuelo/bisabuela"
+      },
+      "4": {
+        "M": "tatarabuelo",
+        "F": "tatarabuela",
+        "N": "tatarabuelo/tatarabuela"
+      }
+    },
+    "prefix": "tatara"
+  },
+  "descendant": {
+    "terms": {
+      "1": {
+        "M": "hijo",
+        "F": "hija",
+        "N": "hijo/hija"
+      },
+      "2": {
+        "M": "nieto",
+        "F": "nieta",
+        "N": "nieto/nieta"
+      },
+      "3": {
+        "M": "bisnieto",
+        "F": "bisnieta",
+        "N": "bisnieto/bisnieta"
+      },
+      "4": {
+        "M": "tataranieto",
+        "F": "tataranieta",
+        "N": "tataranieto/tataranieta"
+      }
+    },
+    "prefix": "tatara"
+  },
+  "pibling": {
+    "terms": {
+      "2": {
+        "M": "tío",
+        "F": "tía",
+        "N": "tío/tía"
+      },
+      "3": {
+        "M": "tío abuelo",
+        "F": "tía abuela",
+        "N": "tío abuelo/tía abuela"
+      }
+    },
+    "prefix": "tatara"
+  },
+  "nibling": {
+    "terms": {
+      "2": {
+        "M": "sobrino",
+        "F": "sobrina",
+        "N": "sobrino/sobrina"
+      },
+      "3": {
+        "M": "sobrino nieto",
+        "F": "sobrina nieta",
+        "N": "sobrino nieto/sobrina nieta"
+      }
+    },
+    "prefix": "tatara"
+  },
+  "cousin": {
+    "style": "romance",
+    "degree_terms": {
+      "1": {
+        "M": "primo hermano",
+        "F": "prima hermana",
+        "N": "primo hermano/prima hermana"
+      },
+      "2": {
+        "M": "primo segundo",
+        "F": "prima segunda",
+        "N": "primo segundo/prima segunda"
+      },
+      "3": {
+        "M": "primo tercero",
+        "F": "prima tercera",
+        "N": "primo tercero/prima tercera"
+      },
+      "4": {
+        "M": "primo cuarto",
+        "F": "prima cuarta",
+        "N": "primo cuarto/prima cuarta"
+      },
+      "5": {
+        "M": "primo quinto",
+        "F": "prima quinta",
+        "N": "primo quinto/prima quinta"
+      }
+    },
+    "degree_fallback": {
+      "M": "primo en {degree_ordinal}º grado",
+      "F": "prima en {degree_ordinal}º grado",
+      "N": "primo en {degree_ordinal}º grado/prima en {degree_ordinal}º grado"
+    },
+    "removal_suffix": " ({removal} grado{plural} de distancia)",
+    "removal_plural_from": 2,
+    "removal_plural_suffix": "s"
+  },
+  "in_law": {
+    "pattern": "{term} político/a"
+  },
+  "summary": "{{subject}} es {{term}} de {{other}}.",
+  "step": {
+    "ancestor": {
+      "1": {
+        "M": "padrastro",
+        "F": "madrastra",
+        "N": "padrastro/madrastra"
+      },
+      "2": {
+        "M": "abuelastro",
+        "F": "abuelastra",
+        "N": "abuelastro/abuelastra"
+      }
+    },
+    "descendant": {
+      "1": {
+        "M": "hijastro",
+        "F": "hijastra",
+        "N": "hijastro/hijastra"
+      },
+      "2": {
+        "M": "nietastro",
+        "F": "nietastra",
+        "N": "nietastro/nietastra"
+      }
+    },
+    "pattern": "{term} político/a"
+  }
+}

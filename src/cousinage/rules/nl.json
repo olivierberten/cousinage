@@ -1,0 +1,154 @@
+{
+  "_comment": "Morphology rules of cousinage (render.py, ts/render.ts). Graded relations (ancestor, descendant, pibling, nibling) use a `terms` map keyed by generation/distance plus a single `prefix` morpheme stacked for grades deeper than the deepest listed term. Pin as many explicit grades as your language needs (e.g. irregular Dutch betovergrootvader); the prefix only fills the regular tail. cousin.* is style-dependent — see docs/TRANSLATING.md and contract/descriptor.md.",
+  "self": "zichzelf",
+  "neutral_separator": "/",
+  "spouse": {
+    "M": "echtgenoot",
+    "F": "echtgenote",
+    "N": "partner"
+  },
+  "sibling": {
+    "M": "broer",
+    "F": "zus",
+    "N": "broer/zus"
+  },
+  "half_sibling": {
+    "M": "halfbroer",
+    "F": "halfzus",
+    "N": "halfbroer/halfzus"
+  },
+  "ancestor": {
+    "terms": {
+      "1": {
+        "M": "vader",
+        "F": "moeder",
+        "N": "ouder"
+      },
+      "2": {
+        "M": "grootvader",
+        "F": "grootmoeder",
+        "N": "grootouder"
+      },
+      "3": {
+        "M": "overgrootvader",
+        "F": "overgrootmoeder",
+        "N": "overgrootouder"
+      },
+      "4": {
+        "M": "betovergrootvader",
+        "F": "betovergrootmoeder",
+        "N": "betovergrootouder"
+      }
+    },
+    "prefix": "oud"
+  },
+  "descendant": {
+    "terms": {
+      "1": {
+        "M": "zoon",
+        "F": "dochter",
+        "N": "kind"
+      },
+      "2": {
+        "M": "kleinzoon",
+        "F": "kleindochter",
+        "N": "kleinkind"
+      },
+      "3": {
+        "M": "achterkleinzoon",
+        "F": "achterkleindochter",
+        "N": "achterkleinkind"
+      }
+    },
+    "prefix": "achter"
+  },
+  "pibling": {
+    "terms": {
+      "2": {
+        "M": "oom",
+        "F": "tante",
+        "N": "oom/tante"
+      },
+      "3": {
+        "M": "oudoom",
+        "F": "oudtante",
+        "N": "oudoom/oudtante"
+      }
+    },
+    "prefix": "oud"
+  },
+  "nibling": {
+    "terms": {
+      "2": {
+        "M": "neef",
+        "F": "nicht",
+        "N": "neef/nicht"
+      },
+      "3": {
+        "M": "achterneef",
+        "F": "achternicht",
+        "N": "achterneef/achternicht"
+      }
+    },
+    "prefix": "achter"
+  },
+  "cousin": {
+    "style": "romance",
+    "degree_terms": {
+      "1": {
+        "M": "neef",
+        "F": "nicht",
+        "N": "neef/nicht"
+      },
+      "2": {
+        "M": "achterneef",
+        "F": "achternicht",
+        "N": "achterneef/achternicht"
+      },
+      "3": {
+        "M": "achterachterneef",
+        "F": "achterachternicht",
+        "N": "achterachterneef/achterachternicht"
+      }
+    },
+    "degree_fallback": {
+      "M": "neef in de {degree_ordinal}e graad",
+      "F": "nicht in de {degree_ordinal}e graad",
+      "N": "neef in de {degree_ordinal}e graad/nicht in de {degree_ordinal}e graad"
+    },
+    "removal_suffix": " ({removal} generatie{plural} verschil)",
+    "removal_plural_from": 2,
+    "removal_plural_suffix": "s"
+  },
+  "in_law": {
+    "pattern": "{term} (aangetrouwd)"
+  },
+  "summary": "{{subject}} is {{term}} van {{other}}.",
+  "step": {
+    "ancestor": {
+      "1": {
+        "M": "stiefvader",
+        "F": "stiefmoeder",
+        "N": "stiefouder"
+      },
+      "2": {
+        "M": "stiefgrootvader",
+        "F": "stiefgrootmoeder",
+        "N": "stiefgrootouder"
+      }
+    },
+    "descendant": {
+      "1": {
+        "M": "stiefzoon",
+        "F": "stiefdochter",
+        "N": "stiefkind"
+      },
+      "2": {
+        "M": "stiefkleinzoon",
+        "F": "stiefkleindochter",
+        "N": "stiefkleinkind"
+      }
+    },
+    "pattern": "stief{term}"
+  }
+}
